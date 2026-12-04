@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { getTools } from '../src/libs/tools-data'
 
 test('home page loads the DevPockit tool catalog', async ({ page }) => {
   await page.goto('/')
@@ -34,3 +35,21 @@ test('CSV to Markdown converter loads an example and swaps direction', async ({ 
   await expect(page.getByText(/Output \(CSV\)/)).toBeVisible()
   await expect(page.getByText('detected: markdown')).toBeVisible()
 })
+
+test('Lorem Ipsum loads and generates text in a fresh session', async ({ page }) => {
+  await page.goto('/tools/text-tools/lorem-ipsum/1/')
+  await page.getByRole('button', { name: 'Generate', exact: true }).click()
+  await expect(page.getByText(/^[1-9]\d* words$/)).toBeVisible()
+})
+
+for (const tool of getTools()) {
+  test(`${tool.name} opens in a fresh session`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(`${tool.path}/1/`)
+    await expect(page.getByText('Loading tool...', { exact: true })).toBeHidden()
+    await expect(page.locator('h1').first()).toBeVisible()
+    await expect(page.getByText('Component not found', { exact: true })).toBeHidden()
+    expect(errors).toEqual([])
+  })
+}
