@@ -26,7 +26,7 @@ export function LoremIpsumGenerator({ className, instanceId }: LoremIpsumGenerat
   const [outputHtml, setOutputHtml] = useState<string>((toolState?.outputHtml as string) ?? '')
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState<string>((toolState?.error as string) ?? '')
-  const [activeTab, setActiveTab] = useState<'plain' | 'html'>((toolState?.options as LoremOptions).format ?? 'plain')
+  const [activeTab, setActiveTab] = useState<'plain' | 'html'>(options.format)
 
   // Editor settings
   const [theme] = useCodeEditorTheme('basicDark')
